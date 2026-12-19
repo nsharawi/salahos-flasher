@@ -226,10 +226,32 @@ function frameName(serialno) {
   for (let i = 5; i >= 0; i--) out += A[Math.floor(bits / Math.pow(32, i)) % 32];
   return 'SalahOS-' + out;
 }
-/* the team key lives in techkey.txt beside the flasher (never in this repository; the console's Frames page,
-   Flasher key, shows it) */
-const TECHKEY = (() => { try { return fs.readFileSync(path.join(DATA, 'techkey.txt'), 'utf8').trim().toLowerCase(); } catch (e) { return ''; } })();
-function unitSecret(name) { return crypto.createHmac('sha256', Buffer.from(TECHKEY, 'hex')).update(name, 'utf8').digest('hex').slice(0, 40); }
+/* The team key never reaches this computer (Dean, Dec 2026, console batch 6). At start the flasher asks the server for
+   a short code (POST app.salahos.com/api/flasher, op start), shows it, and waits until the Owner approves it in the
+   console (Lab, Technician tools). Approved, it asks for each unit's own secret by name (op secret), for 10 hours. */
+const API = (CONFIG.api || 'https://app.salahos.com') + '/api/flasher';
+const FL = { state: 'none', code: '', token: '', until: 0 };
+async function flApi(body) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; }
+function flSend() { if (win) win.webContents.send('approval', { state: FL.state, code: FL.code, until: FL.until }); }
+async function flStart() {
+  try { const j = await flApi({ op: 'start' }); Object.assign(FL, { state: 'wait', code: j.code, token: j.token, until: 0 });
+    log('technician codes: approve ' + j.code + ' in the console (Lab, Technician tools)'); }
+  catch (e) { FL.state = 'offline'; log('technician codes: the server could not be reached (' + e.message + '); trying again in a minute'); }
+  flSend(); }
+async function flPoll() {
+  if (FL.state === 'none' || FL.state === 'offline') return flStart();
+  if (!FL.token) return;
+  try { const j = await flApi({ op: 'poll', token: FL.token });
+    if (j.state === 'ok') { if (FL.state !== 'ok') log('technician codes: approved until ' + new Date(j.until).toLocaleTimeString()); FL.state = 'ok'; FL.until = j.until; }
+    else if (j.state === 'gone') { if (FL.state === 'ok') log('technician codes: the approval ended'); FL.state = 'none'; FL.token = ''; return flStart(); }
+  } catch (e) {}
+  flSend(); }
+async function unitSecret(name) {
+  if (FL.state !== 'ok' || !FL.token) return '';
+  try { const j = await flApi({ op: 'secret', token: FL.token, name }); return /^[0-9a-f]{40}$/.test(j.secret) ? j.secret : ''; }
+  catch (e) { log('   technician secret not received: ' + e.message); return ''; } }
 // u-boot settings: CRC-32 at 0, then the settings from byte 4 to 128 KB, each "key=value\0", ending "\0\0"
 const ENV_SIZE = 0x20000;
 function envWithTech(base, secret) {
@@ -279,15 +301,15 @@ async function liveFlash(serial, rma) {
   const blNew = Buffer.from(bl), pr = patchBootloader(blNew, patch);
   if (!pr.ok) throw new Error('Boot logo: ' + pr.why + '. Nothing was changed.');
   const envBase = fs.readFileSync(imgPath('env_new')), envSha = sha(env);
-  const tech = /^[0-9a-f]{64}$/.test(TECHKEY);
   /* the name the app works out from the serial (app 1.0.105 and later always use it, and put it back if an
      older app saved another) */
   const sn = await getprop(serial, 'ro.serialno');
   if (!/^[0-9A-Za-z]{6,40}$/.test(sn)) throw new Error('This frame does not report a serial number. Nothing was changed.');
   const name = frameName(sn);
-  const envNew = tech ? envWithTech(envBase, unitSecret(name)) : envBase;
+  const secret = await unitSecret(name), tech = !!secret;
+  const envNew = tech ? envWithTech(envBase, secret) : envBase;
   if (tech) log('   technician-code secret for ' + name + ': in the boot settings');
-  else log('   no techkey.txt beside the flasher: this unit gets no technician-code secret');
+  else log('   the Flasher is not approved in the console: this unit gets no technician-code secret');
   /* stock, or written by an earlier run (with or without a technician secret): write this unit's settings */
   const envTodo = envSha === sha(envNew) ? 'already' : (envSha === REF.stockEnv || envSha === sha(envBase) || (env.indexOf('salahos_tech=') > 0 && envSha === sha(envWithTech(envBase, (env.toString('latin1').match(/salahos_tech=([0-9a-f]{40})/) || [])[1] || '')))) ? 'write' : null;
   if (!envTodo) throw new Error('This frame\'s boot settings are not the stock ones the flasher knows. Nothing was changed.');
@@ -549,6 +571,7 @@ function createWindow() {
 }
 
 ipcMain.on('startFlash', () => startFlash());
+ipcMain.on('approvalAsk', () => flSend());
 ipcMain.on('installDrivers', () => installDrivers());
 ipcMain.on('answerCheck', (_e, pass) => { if (state === 'CHECK' && checkWaiter) { const w = checkWaiter; checkWaiter = null; w(!!pass); } });
 ipcMain.on('restoreOriginal', () => { if (state === 'ERROR' && !flashing) restoreUnit(); });
@@ -564,6 +587,7 @@ app.on('before-quit', (e) => { if (state === 'FLASHING') e.preventDefault(); });
 app.whenReady().then(() => {
   createWindow();
   setInterval(poll, 1500);
+  flStart(); setInterval(flPoll, 5000);
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

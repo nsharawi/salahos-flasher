@@ -15,5 +15,6 @@ contextBridge.exposeInMainWorld('flasherAPI', {
   // main -> renderer (subscriptions)
   onStateChange: (cb) => ipcRenderer.on('state',    (_e, p) => cb(p)),   // { state, checks?, reason? }
   onProgress:    (cb) => ipcRenderer.on('progress', (_e, p) => cb(p)),   // { pct, label }
-  onLog:         (cb) => ipcRenderer.on('log',      (_e, line) => cb(line))
+  onLog:         (cb) => ipcRenderer.on('log',      (_e, line) => cb(line)),
+  onApproval:    (cb) => { ipcRenderer.on('approval', (_e, p) => cb(p)); ipcRenderer.send('approvalAsk'); }   // { state: none|wait|ok|offline, code, until }
 });

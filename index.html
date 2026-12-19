@@ -68,6 +68,7 @@
       <div class="flex items-center space-x-3">
         <span class="material-symbols-rounded text-[var(--md-sys-color-primary)] text-[24px]">memory</span>
         <h1 class="text-[16px] font-medium tracking-tight text-[var(--md-sys-color-on-surface)]">Salah OS Flasher</h1>
+        <span id="appr-pill" class="hidden no-drag text-[12px] font-medium px-3 py-1 rounded-full" title="Technician codes"></span>
         <span id="dry-pill" class="hidden no-drag text-[11px] font-semibold tracking-wide px-2 py-0.5 rounded-full bg-[var(--md-sys-color-warning)]/15 text-[var(--md-sys-color-warning)] uppercase">Dry run</span>
       </div>
       <button id="header-close-btn" onclick="handleWindowClose()" class="no-drag w-8 h-8 rounded-full hover:bg-[var(--md-sys-color-surface-variant)] flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] transition-colors" title="Close window">
@@ -172,6 +173,15 @@
       });
       api.onProgress(function (p) { renderFlashingView(p.pct, p.label); });
       api.onLog(function (line) { appendConsoleLog(line); });
+      if (api.onApproval) api.onApproval(function (p) {
+        const el = document.getElementById('appr-pill'), ok = p.state === 'ok';
+        el.classList.toggle('hidden', p.state === 'none');
+        el.textContent = ok ? 'Approved until ' + new Date(p.until).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+          : p.state === 'wait' ? 'Approve in the console: ' + p.code : 'Offline: no technician codes';
+        el.style.background = ok ? 'var(--md-sys-color-primary)' : 'transparent';
+        el.style.color = ok ? 'var(--md-sys-color-on-primary)' : p.state === 'wait' ? 'var(--md-sys-color-primary)' : 'var(--md-sys-color-error)';
+        el.style.border = ok ? '1px solid var(--md-sys-color-primary)' : '1px solid var(--md-sys-color-outline)';
+      });
 
       api.getConfig().then(function (c) {
         cfg = c;
