@@ -10,7 +10,7 @@
     "fastboot": "C:/adb-tools/fastboot.exe"
   },
   "images": {
-    "product": "C:/SalahOS/prod-image/product_a_salahos-dev10.img",
+    "product": "C:/SalahOS/prod-image/product_a_salahos-ship19.img",
     "stock_product": "C:/SalahOS/prod-image/product_a_stock.img",
     "env_new": "images/env_bl255.img",
     "bootlogo_patch": "images/bootlogo.patch.json"
@@ -39,7 +39,9 @@
       { "sha": "790842777e0443d4731f12c7d0e4c7c776bbba31b48e40d195afd69ff686e42b", "blocks": 27013 },
       { "sha": "d341c836db1f2195a71daff51c8aff9acc8be7af15fcffbd33821981ea684c2e", "blocks": 27013 },
       { "sha": "932b1b4ce6a62ac3f6b3a9b1abbd8b9778c3923cbbf7e517f21d610033fa8f32", "blocks": 27013 },
-      { "sha": "b75fa199d834ca641d3e11ca7a5f1cfaf059c4c2f490171cd32eefa68e811ead", "blocks": 27013 }
+      { "sha": "b75fa199d834ca641d3e11ca7a5f1cfaf059c4c2f490171cd32eefa68e811ead", "blocks": 27013 },
+      { "sha": "f5f4df4406ff37b9f602f492c6b0bcfd71944f983d65a97c2927a5bb95158354", "blocks": 27046 },
+      { "sha": "a0fcfc3e53d176b289a91e01eb7371c66fe137edd1ba26c9183b896eb8a33846", "blocks": 27046 }
     ]
   },
   "resetAfterFlash": false
