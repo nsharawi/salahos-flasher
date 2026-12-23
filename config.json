@@ -10,7 +10,7 @@
     "fastboot": "C:/adb-tools/fastboot.exe"
   },
   "images": {
-    "product": "C:/SalahOS/prod-image/product_a_salahos-dev10.img",
+    "product": "C:/SalahOS/prod-image/product_a_salahos-ship19.img",
     "stock_product": "C:/SalahOS/prod-image/product_a_stock.img",
     "env_new": "images/env_bl255.img",
     "bootlogo_patch": "images/bootlogo.patch.json"
@@ -29,7 +29,19 @@
       { "sha": "fb33a7b03410b7c255b6ae178f81ed31d9aa16cfba62228df151d9ee413834f2", "blocks": 34727 },
       { "sha": "d7430d383571afb6f95855cd98ecb04da3b64d9ed99027846f0916dccf6c57cb", "blocks": 34727 },
       { "sha": "af4b9805e39d6c75fcf03f78607dc6eea0d1936142d4fe747f09ee18e0714aaf", "blocks": 34729 },
-      { "sha": "1ba97f52f19c38e6955f66e958ee6a311971f807bf9e6d8cdca4d6438370a0cc", "blocks": 34729 }
+      { "sha": "1ba97f52f19c38e6955f66e958ee6a311971f807bf9e6d8cdca4d6438370a0cc", "blocks": 34729 },
+      { "sha": "7f1fecfff3386bab3ee4828a8cdf672cfc634ff64e4fe85506364540ebb4c41a", "blocks": 34906 },
+      { "sha": "c497734a2e0a35b23136caea46a0f69b55f6022e5c2b3b5a6665809ca4310338", "blocks": 34906 },
+      { "sha": "cb4ed00c5f97178dddde20ab322aa023d684b65a11f3598edc648aa83e686aa9", "blocks": 34929 },
+      { "sha": "e48302c2b71b179acb9c683c4fe0c6a113c12e71061bc5557d56fd217ef7f831", "blocks": 34929 },
+      { "sha": "2df493a5b517b60a25367e2e650668603a7220507910e14894ce1bf15d66715b", "blocks": 34966 },
+      { "sha": "1cc82a878ce2240a182f21c78c916d200960a87b938f10fd665379850cd1096b", "blocks": 34966 },
+      { "sha": "790842777e0443d4731f12c7d0e4c7c776bbba31b48e40d195afd69ff686e42b", "blocks": 27013 },
+      { "sha": "d341c836db1f2195a71daff51c8aff9acc8be7af15fcffbd33821981ea684c2e", "blocks": 27013 },
+      { "sha": "932b1b4ce6a62ac3f6b3a9b1abbd8b9778c3923cbbf7e517f21d610033fa8f32", "blocks": 27013 },
+      { "sha": "b75fa199d834ca641d3e11ca7a5f1cfaf059c4c2f490171cd32eefa68e811ead", "blocks": 27013 },
+      { "sha": "f5f4df4406ff37b9f602f492c6b0bcfd71944f983d65a97c2927a5bb95158354", "blocks": 27046 },
+      { "sha": "a0fcfc3e53d176b289a91e01eb7371c66fe137edd1ba26c9183b896eb8a33846", "blocks": 27046 }
     ]
   },
   "resetAfterFlash": false
