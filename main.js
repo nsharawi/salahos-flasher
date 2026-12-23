@@ -163,6 +163,7 @@ function planFor(serial) {
 // read back; the unit's originals are kept so every write can be undone.
 const crypto = require('crypto');
 const { spawn } = require('child_process');
+const AWBMS = '/data/system/awbms_config';   // our copy of the maker's background-manager list (see the write step)
 const REF = Object.assign({
   super: '/dev/block/by-name/super',
   productTable: '0-279864: linear, 179:11 1918976', productSeek: 239872, productBlocks: 34983,
@@ -316,6 +317,12 @@ async function liveFlash(serial, rma) {
     await sh(serial, 'rm -rf /data/system/package_cache', 30000);
     log('   package cache cleared, so Android re-reads the built-in app on the next start');
   }
+  // The maker's background manager (awbms) refuses, while the frame starts, to start services of apps missing from
+  // its whitelist. The Salah OS WebView (com.salahos.webview) is missing, so its page renderer is refused at every
+  // start and Salah OS stays on its logo. awbms reads /data/system/awbms_config before the copy in /vendor, so we
+  // write the maker's list there with Salah OS added. Already there: left alone. Takes effect on the next start.
+  await sh(serial, `[ -f ${AWBMS} ] || { sed 's/^net\\.frameo\\.frame$/net.frameo.frame\\ncom.salahos\\ncom.paltech.salahos/' /vendor/etc/awbms_config > ${AWBMS}.tmp && grep -qx com.salahos ${AWBMS}.tmp && chown system:system ${AWBMS}.tmp && chmod 600 ${AWBMS}.tmp && mv ${AWBMS}.tmp ${AWBMS} && restorecon ${AWBMS}; rm -f ${AWBMS}.tmp; }; grep -cx com.salahos ${AWBMS}`, 30000)
+    .then(r => log('   background manager whitelist: Salah OS ' + (r.trim() === '1' ? 'allowed' : 'NOT allowed')));
   step(55, 'Writing boot logo...');
   if (!pr.already) {
     await sh(serial, `dd if=${T}bl.new.img of=/dev/block/by-name/bootloader_a bs=1048576 2>/dev/null; sync; echo 3 > /proc/sys/vm/drop_caches`);
@@ -423,6 +430,7 @@ async function restoreUnit() {
         'rm -f /data/system/device_owner_2.xml /data/system/device_policies.xml',              // Salah OS no longer owns the device (takes effect on restart)
         'rm -f /data/misc/adb/adb_keys /data/misc/adb/adb_temp_keys.xml',                      // no computer stays trusted
         'rm -rf /data/system/package_cache',                                                   // Android re-reads the built-in apps
+        'rm -f ' + AWBMS,                                                                       // the maker's own background-manager list again
         'rm -f /data/system/salahos_apk_id /data/local/salahos_setup_v1 /data/local/tmp/salahos-setup.log /data/system/users/0/wallpaper_info.xml',
         'rm -f /data/local/tmp/prod-stock.img /data/local/tmp/prod-new.img /data/local/tmp/bl.*.img /data/local/tmp/env.*.img',
         'settings delete global window_animation_scale; settings delete global transition_animation_scale; settings delete global animator_duration_scale',
