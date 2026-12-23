@@ -25,6 +25,11 @@ certain modes, but adb and the Google-VID fastboot already work on your PC.)
 
 ---
 
+## Where it lives
+
+Keep this folder at `C:\SalahOS\salahos-flasher` (not in Downloads). Everything runs from the folder it is in;
+the images it writes are read from `C:\SalahOS\prod-image` (see `config.json`).
+
 ## Run it (test build)
 
 ```
