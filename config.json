@@ -37,7 +37,9 @@
       { "sha": "2df493a5b517b60a25367e2e650668603a7220507910e14894ce1bf15d66715b", "blocks": 34966 },
       { "sha": "1cc82a878ce2240a182f21c78c916d200960a87b938f10fd665379850cd1096b", "blocks": 34966 },
       { "sha": "790842777e0443d4731f12c7d0e4c7c776bbba31b48e40d195afd69ff686e42b", "blocks": 27013 },
-      { "sha": "d341c836db1f2195a71daff51c8aff9acc8be7af15fcffbd33821981ea684c2e", "blocks": 27013 }
+      { "sha": "d341c836db1f2195a71daff51c8aff9acc8be7af15fcffbd33821981ea684c2e", "blocks": 27013 },
+      { "sha": "932b1b4ce6a62ac3f6b3a9b1abbd8b9778c3923cbbf7e517f21d610033fa8f32", "blocks": 27013 },
+      { "sha": "b75fa199d834ca641d3e11ca7a5f1cfaf059c4c2f490171cd32eefa68e811ead", "blocks": 27013 }
     ]
   },
   "resetAfterFlash": false
