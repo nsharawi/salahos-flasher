@@ -391,7 +391,11 @@ async function hardwareChecks(serial) {
 // Put a unit back: the stock system image and its own original boot partitions.
 async function undo(serial) {
   const T = '/data/local/tmp/';
-  await sh(serial, `[ -f ${T}prod-stock.img ] && dd if=${T}prod-stock.img of=${REF.super} bs=4096 seek=${REF.productSeek} conv=notrunc 2>/dev/null; [ -f ${T}bl.orig.img ] && dd if=${T}bl.orig.img of=/dev/block/by-name/bootloader_a bs=1048576 2>/dev/null; [ -f ${T}env.orig.img ] && dd if=${T}env.orig.img of=/dev/block/by-name/env_a bs=4096 2>/dev/null; sync; echo 3 > /proc/sys/vm/drop_caches`);
+  await sh(serial, `[ -f ${T}prod-stock.img ] && dd if=${T}prod-stock.img of=${REF.super} bs=4096 seek=${REF.productSeek} conv=notrunc 2>/dev/null; [ -f ${T}bl.orig.img ] && dd if=${T}bl.orig.img of=/dev/block/by-name/bootloader_a bs=1048576 2>/dev/null; [ -f ${T}env.orig.img ] && dd if=${T}env.orig.img of=/dev/block/by-name/env_a bs=4096 2>/dev/null; sync; echo 3 > /proc/sys/vm/drop_caches; rm -rf /data/system/package_cache`);
+  /* The package cache goes too: Android trusts its parsed copy of a built-in app while the app file's date is
+     unchanged, and every image file carries the same fixed date. Left in place, Android would go on describing the
+     image just undone (for example the Salah OS WebView 159) while running the stock files, and the stock WebView
+     would then open web data written by the newer one instead of wiping it, which leaves Salah OS on a blank page. */
   const ok = (await regionSha(serial, REF.productBlocks)) === REF.stockProduct;
   log('   undo: stock system image ' + (ok ? 'verified' : 'NOT verified'));
   return ok;
